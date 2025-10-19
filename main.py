@@ -9,7 +9,7 @@ app = FastAPI()
 movies = [
     {
         'id': 1,
-        'tittle': 'Avatar',
+        'title': 'Avatar',
         'overview': 'En un exhuberante planeta llamado Pandora viven los Navi, seres que...',
         'year': '2009',
         'rating': 7.8,
@@ -17,7 +17,7 @@ movies = [
     },
     {
         'id': 2,
-        'tittle': 'Hombre Araña',
+        'title': 'Hombre Araña',
         'overview': 'En un exhuberante planeta llamado Pandora viven los Navi, seres que...',
         'year': '2015',
         'rating': 8.5,
@@ -74,20 +74,50 @@ def get_movie_by_category(category: str, year:int):
 @app.post('/movies', tags=['Movies'])
 # para que los parametros no sean recibidos como un query, sino como un parametro dentro de la peticion usamos la funcion Body()
 def create_movie(id: int = Body(), 
-                 tittle: str = Body(), 
-                 overview: str = Body(), 
-                 year: int = Body(), 
-                 rating:str = Body(), 
-                 category: str = Body()):
+    title: str = Body(), 
+    overview: str = Body(), 
+    year: int = Body(), 
+    rating:str = Body(), 
+    category: str = Body()):
     
     # agregar valores a la pelicula 
     movies.append({
         'id':id,
-        'tittle': tittle,
+        'title': title,
         'overview': overview,
         'year': year,
         'rating': rating,
         'category': category
     })
+
+    return movies
+
+# actualizar los valores de la pelicula basados en el id que se nos proporcione en el query
+@app.put('/movies/{id}', tags=['Movies'])
+def update_movie(
+    id: int,
+    title: str = Body(), 
+    overview: str = Body(), 
+    year: int = Body(), 
+    rating:str = Body(), 
+    category: str = Body()
+):
+    # sustituir con los nuevos valores 
+    for movie in movies:
+        if movie['id'] == id:
+            movie['title'] = title
+            movie['overview'] = overview
+            movie['year'] = year
+            movie['rating'] = rating
+            movie['category'] = category
+
+    return movies
+    
+# borrar una pelicula del array basado en el id 
+@app.delete('/movies/{id}', tags=['Movies'])
+def delete_movie(id:int):
+    for movie in movies:
+        if movie['id'] == id:
+            movies.remove(movie)
 
     return movies
