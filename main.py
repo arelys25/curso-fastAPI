@@ -1,5 +1,5 @@
 # importar libreria 
-from fastapi import FastAPI
+from fastapi import FastAPI, Body
 
 from fastapi.responses import HTMLResponse
 
@@ -36,7 +36,7 @@ def home():
 # AGregar endpoints a un mismo tag 
 # crear una nueva ruta que también pertenezca a come
 
-@app.get('/movies', tags=['Home'])
+@app.get('/movies', tags=['Movies'])
 # funcion que ejecutará el codigo al acceder a la ruta
 def get_movies():
     #return HTMLResponse('<h1>Hola, este es el home</h1>')
@@ -45,7 +45,7 @@ def get_movies():
 # PARAMETRO DE RUTA
 # Valores que pasamos en la URL para identificarlo y acceder a él, para ello se usa '/{}'
 
-@app.get('/movies/{id}', tags=['Home'])
+@app.get('/movies/{id}', tags=['Movies'])
 # funcion que ejecutará el codigo al acceder a la ruta
 def get_movie(id: int):
     
@@ -60,7 +60,7 @@ def get_movie(id: int):
 # ej. localhost:5000/movies/?id=123
 
 # se le deja la barra al final de movies/ para indicar que tendra parametros query y que no seconfunda con laotra ruta
-@app.get('/movies/', tags=['Home'])
+@app.get('/movies/', tags=['Movies'])
 # funcion que ejecutará el codigo al acceder a la ruta
 def get_movie_by_category(category: str, year:int):
     for movie in movies:
@@ -69,3 +69,25 @@ def get_movie_by_category(category: str, year:int):
         
     return []
 
+# METODO POST
+
+@app.post('/movies', tags=['Movies'])
+# para que los parametros no sean recibidos como un query, sino como un parametro dentro de la peticion usamos la funcion Body()
+def create_movie(id: int = Body(), 
+                 tittle: str = Body(), 
+                 overview: str = Body(), 
+                 year: int = Body(), 
+                 rating:str = Body(), 
+                 category: str = Body()):
+    
+    # agregar valores a la pelicula 
+    movies.append({
+        'id':id,
+        'tittle': tittle,
+        'overview': overview,
+        'year': year,
+        'rating': rating,
+        'category': category
+    })
+
+    return movies
