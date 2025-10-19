@@ -14,6 +14,14 @@ movies = [
         'year': '2009',
         'rating': 7.8,
         'category': 'Accion'
+    },
+    {
+        'id': 2,
+        'tittle': 'Hombre Araña',
+        'overview': 'En un exhuberante planeta llamado Pandora viven los Navi, seres que...',
+        'year': '2015',
+        'rating': 8.5,
+        'category': 'Accion'
     }
 ]
 
@@ -30,8 +38,23 @@ def home():
 
 @app.get('/movies', tags=['Home'])
 # funcion que ejecutará el codigo al acceder a la ruta
-def home():
+def get_movies():
     #return HTMLResponse('<h1>Hola, este es el home</h1>')
     return movies
+
+# PARAMETRO DE RUTA
+# Valores que pasamos en la URL para identificarlo y acceder a él, para ello se usa '/{}'
+
+@app.get('/movies/{id}', tags=['Home'])
+# funcion que ejecutará el codigo al acceder a la ruta
+def get_movie(id: int):
+    
+    #return id # para que también lo regrese en la ruta
+    for movie in movies:
+        if movie['id'] == id:
+            return movie
+        
+    return []
+
 
 
