@@ -21,7 +21,7 @@ movies = [
         'overview': 'En un exhuberante planeta llamado Pandora viven los Navi, seres que...',
         'year': '2015',
         'rating': 8.5,
-        'category': 'Accion'
+        'category': 'Comedy'
     }
 ]
 
@@ -49,12 +49,23 @@ def get_movies():
 # funcion que ejecutará el codigo al acceder a la ruta
 def get_movie(id: int):
     
-    #return id # para que también lo regrese en la ruta
+    # buscar el id en el array 
     for movie in movies:
         if movie['id'] == id:
             return movie
         
     return []
 
+# PARAMETROS QUERY 
+# ej. localhost:5000/movies/?id=123
 
+# se le deja la barra al final de movies/ para indicar que tendra parametros query y que no seconfunda con laotra ruta
+@app.get('/movies/', tags=['Home'])
+# funcion que ejecutará el codigo al acceder a la ruta
+def get_movie_by_category(category: str, year:int):
+    for movie in movies:
+        if movie['category'] == category:
+            return movie
+        
+    return []
 
