@@ -3,7 +3,7 @@ from fastapi import FastAPI, Body, Path, Query
 
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, FileResponse
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from typing import Optional as opt
 from typing import List
@@ -25,7 +25,7 @@ class Movie(BaseModel):
 class MovieCreate(BaseModel):
     id: int
     # agregar validaciones 
-    title: str = Field(min_length=5, max_length=15)
+    title: str
     overview: str = Field(min_length=15, max_length=50)
     year: int = Field(le=datetime.date.today().year, ge=1900) # menor o igual al año actual | mayor o igual a 1900
     rating:float = Field(ge=0, le=10)
@@ -45,6 +45,17 @@ class MovieCreate(BaseModel):
             }
         }
     }
+
+    # agregar más validaciones al campo de titulo (aqui se pueden personalizar errores)
+    @field_validator('title')
+    # como parametros esta la clase (siempre debe decir cls) y el valor 
+    def validate_title(cls, value):
+        if len(value) < 5: # si el titulo es menor a 5 caracteres
+            raise ValueError('El titulo debe tener un minimo de 5 caracteres')
+        elif len(value) > 15: # si el titulo es menor a 5 caracteres
+            raise ValueError('El titulo debe tener un maximo de 15 caracteres')
+
+        return value
 
 # Validaciones 
 # gt - greater than (mayor que)
