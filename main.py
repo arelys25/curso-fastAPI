@@ -3,10 +3,11 @@ from fastapi import FastAPI, Body
 
 from fastapi.responses import HTMLResponse
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from typing import Optional as opt
 from typing import List
+import datetime
 
 
 # crear instancia (con eso ya se crea la aplicacion)
@@ -14,13 +15,42 @@ app = FastAPI()
 
 # creacion de una clase como si fuera una interfaz
 class Movie(BaseModel):
-    # se importa la funcion optional para que un parametro sea opcional
     id: int
     title: str
     overview: str 
     year: int
-    rating:str
+    rating:float
     category: str
+
+class MovieCreate(BaseModel):
+    id: int
+    # agregar validaciones 
+    title: str = Field(min_length=5, max_length=15)
+    overview: str = Field(min_length=15, max_length=50)
+    year: int = Field(le=datetime.date.today().year, ge=1900) # menor o igual al año actual | mayor o igual a 1900
+    rating:float = Field(ge=0, le=10)
+    category: str = Field(min_length=5, max_length=20)
+
+    # establecer valores por defecto
+    model_config = {
+        'json_schema_extra': {
+            'example':{
+                'id': 1,
+                'title': 'my movie',
+                'overview': 'Esta pelicula trata sobre...',
+                'year':2023,
+                'rating':5,
+                'category': 'Drama'
+
+            }
+        }
+    }
+
+# Validaciones 
+# gt - greater than (mayor que)
+# ge greader than or equal (mayor o igual a)
+# lt less than (menor que)
+# le less than or equal (menor o igual a)
 
 
 # clase exclusiva sin id solo para funcion update
@@ -32,30 +62,13 @@ class MovieUpdate(BaseModel):
     title: str
     overview: str 
     year: int
-    rating:str
+    rating:float
     category: str
 
 
 
 
-movies = [
-    {
-        'id': 1,
-        'title': 'Avatar',
-        'overview': 'En un exhuberante planeta llamado Pandora viven los Navi, seres que...',
-        'year': '2009',
-        'rating': 7.8,
-        'category': 'Accion'
-    },
-    {
-        'id': 2,
-        'title': 'Hombre Araña',
-        'overview': 'En un exhuberante planeta llamado Pandora viven los Navi, seres que...',
-        'year': '2015',
-        'rating': 8.5,
-        'category': 'Comedy'
-    }
-]
+movies: List[Movie] = []
 
 #ruta que irá al root de la aplicacion
 # tags es el nombre que le vamos a otorgar al endpoint
@@ -72,7 +85,8 @@ def home():
 # funcion que ejecutará el codigo al acceder a la ruta
 def get_movies() -> List[Movie]: # List es un metodo importado, para especificar qué tipo de dato ira en el array
     #return HTMLResponse('<h1>Hola, este es el home</h1>')
-    return movies
+    return [movie.model_dump() for movie in movies]
+    
 
 # PARAMETRO DE RUTA
 # Valores que pasamos en la URL para identificarlo y acceder a él, para ello se usa '/{}'
@@ -84,7 +98,7 @@ def get_movie(id: int) -> Movie: # indica que el valor a retornar es de tipo Mov
     # buscar el id en el array 
     for movie in movies:
         if movie['id'] == id:
-            return movie
+            return movie.model_dump() # convertir pelicula a diccionario con modeldump
         
     return []
 
@@ -97,19 +111,20 @@ def get_movie(id: int) -> Movie: # indica que el valor a retornar es de tipo Mov
 def get_movie_by_category(category: str, year:int) -> Movie:
     for movie in movies:
         if movie['category'] == category:
-            return movie
+            return movie.model_dump()
         
     return []
 
 # METODO POST
 
 @app.post('/movies', tags=['Movies'])
-def create_movie(movie: Movie) -> List[Movie]:
+def create_movie(movie: MovieCreate) -> List[Movie]:
     
     # agregar valores a la pelicula en forma de diccionario una vez mandando a llamar la clase MOvie
-    movies.append(movie.model_dump())
+    movies.append(movie)
 
-    return movies
+    # convertir la pelicula en diccionario con model dumb por cada pelicula en la lista de peliculas
+    return [movie.model_dump() for movie in movies]
 
 # actualizar los valores de la pelicula basados en el id que se nos proporcione en el query
 @app.put('/movies/{id}', tags=['Movies'])
@@ -123,7 +138,8 @@ def update_movie(id: int, movie: MovieUpdate) -> List[Movie]:
             item['rating'] = movie.rating
             item['category'] = movie.category
 
-    return movies
+    return [movie.model_dump() for movie in movies]
+
     
 # borrar una pelicula del array basado en el id 
 @app.delete('/movies/{id}', tags=['Movies'])
@@ -132,4 +148,4 @@ def delete_movie(id:int) -> List[Movie]:
         if movie['id'] == id:
             movies.remove(movie)
 
-    return movies
+    return [movie.model_dump() for movie in movies]
