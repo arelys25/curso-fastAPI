@@ -1,5 +1,5 @@
 # importar libreria 
-from fastapi import FastAPI, Body
+from fastapi import FastAPI, Body, Path, Query
 
 from fastapi.responses import HTMLResponse
 
@@ -93,14 +93,16 @@ def get_movies() -> List[Movie]: # List es un metodo importado, para especificar
 
 @app.get('/movies/{id}', tags=['Movies'])
 # funcion que ejecutará el codigo al acceder a la ruta
-def get_movie(id: int) -> Movie: # indica que el valor a retornar es de tipo Movie
+
+# path sirve para hacer validaciones con parametros de ruta
+def get_movie(id: int = Path(gt=0)) -> Movie | dict: # indica que el valor a retornar es de tipo Movie o tipo diccionario, por si no regresa nada
     
     # buscar el id en el array 
     for movie in movies:
-        if movie['id'] == id:
+        if movie.id == id:
             return movie.model_dump() # convertir pelicula a diccionario con modeldump
         
-    return []
+    return {}
 
 # PARAMETROS QUERY 
 # ej. localhost:5000/movies/?id=123
@@ -108,12 +110,13 @@ def get_movie(id: int) -> Movie: # indica que el valor a retornar es de tipo Mov
 # se le deja la barra al final de movies/ para indicar que tendra parametros query y que no seconfunda con laotra ruta
 @app.get('/movies/', tags=['Movies'])
 # funcion que ejecutará el codigo al acceder a la ruta
-def get_movie_by_category(category: str, year:int) -> Movie:
+# agregar validaciones de query
+def get_movie_by_category(category: str =  Query(min_length=5, max_length=20)) -> Movie | dict: # indica que el valor a retornar es de tipo Movie o tipo diccionario, por si no regresa nada
     for movie in movies:
-        if movie['category'] == category:
+        if movie.category == category:
             return movie.model_dump()
         
-    return []
+    return {}
 
 # METODO POST
 
