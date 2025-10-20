@@ -76,19 +76,27 @@ movies: List[Movie] = []
 # funcion que ejecutará el codigo al acceder a la ruta
 def home():
     # PLainTextResponse nos devuelve el texto sin ningun tipo de formato
-    return PlainTextResponse(content='Home')
+    return PlainTextResponse(content='Home', status_code=200)
 
+# ____ Parametros de codigo ______
+# 200 - Todo bien
+# 404 - NO se encontró
+# 201 - CReación de 
+# 303 - Redireccion 
 
 # AGregar endpoints a un mismo tag 
 # crear una nueva ruta que también pertenezca a come
 
-@app.get('/movies', tags=['Movies'])
+# el status_code en esta parte indica que se espera como resultado un codigo 500
+# el response_description hace que cambies la descripcion del codigo a recibir 
+@app.get('/movies', tags=['Movies'], status_code= 200, response_description="Esto debe devolver una respuesta exitosa")
 # funcion que ejecutará el codigo al acceder a la ruta
 def get_movies() -> List[Movie]: # List es un metodo importado, para especificar qué tipo de dato ira en el array
     #return HTMLResponse('<h1>Hola, este es el home</h1>')
     content = [movie.model_dump() for movie in movies]
 
-    return JSONResponse(content=content)
+    # status_code sirve para modificar el codigo de error al enviar o recibir una peticion de un cliente
+    return JSONResponse(content=content, status_code=200)
     
 
 # PARAMETRO DE RUTA
@@ -104,10 +112,10 @@ def get_movie(id: int = Path(gt=0)) -> Movie | dict: # indica que el valor a ret
     for movie in movies:
         if movie.id == id:
             content = movie.model_dump() # convertir pelicula a diccionario con modeldump
-            return JSONResponse(content=content)
+            return JSONResponse(content=content, status_code=200)
         
         
-    return JSONResponse(content={})
+    return JSONResponse(content={}, status_code=404)
 
 # PARAMETROS QUERY 
 # ej. localhost:5000/movies/?id=123
@@ -120,9 +128,9 @@ def get_movie_by_category(category: str =  Query(min_length=5, max_length=20)) -
     for movie in movies:
         if movie.category == category:
             content = movie.model_dump() # convertir pelicula a diccionario con modeldump
-            return JSONResponse(content=content)
+            return JSONResponse(content=content , status_code=200)
         
-    return JSONResponse(content={})
+    return JSONResponse(content={}, status_code=404)
 
 
 # METODO POST
@@ -135,7 +143,7 @@ def create_movie(movie: MovieCreate) -> List[Movie]:
 
     # convertir la pelicula en diccionario con model dumb por cada pelicula en la lista de peliculas
     content = movie.model_dump() # convertir pelicula a diccionario con modeldump
-    return JSONResponse(content=content)
+    return JSONResponse(content=content , status_code=201)
 
     # que redireccione hacia un url creado | 303 es para que detecte que lo que esta haciendo es una redireccion 
     #return RedirectResponse('/movies', status_code=303)
@@ -153,7 +161,7 @@ def update_movie(id: int, movie: MovieUpdate) -> List[Movie]:
             item.category = movie.category
 
     content = [movie.model_dump() for movie in movies]
-    return JSONResponse(content=content)
+    return JSONResponse(content=content , status_code=200)
 
 
     
@@ -165,10 +173,5 @@ def delete_movie(id:int) -> List[Movie]:
             movies.remove(movie)
 
     content = [movie.model_dump() for movie in movies]
-    return JSONResponse(content=content)
+    return JSONResponse(content=content , status_code=200)
 
-
-# respuesta tipo File
-@app.get('/get-file')
-def get_file():
-    return FileResponse('Kindle_fondo_icons.pdf')
