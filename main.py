@@ -1,7 +1,7 @@
 # importar libreria 
 from fastapi import FastAPI, Body, Path, Query
 
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, FileResponse
 
 from pydantic import BaseModel, Field
 
@@ -75,7 +75,8 @@ movies: List[Movie] = []
 @app.get('/', tags=['Home'])
 # funcion que ejecutará el codigo al acceder a la ruta
 def home():
-    return "Hello World, this is my home"
+    # PLainTextResponse nos devuelve el texto sin ningun tipo de formato
+    return PlainTextResponse(content='Home')
 
 
 # AGregar endpoints a un mismo tag 
@@ -85,7 +86,9 @@ def home():
 # funcion que ejecutará el codigo al acceder a la ruta
 def get_movies() -> List[Movie]: # List es un metodo importado, para especificar qué tipo de dato ira en el array
     #return HTMLResponse('<h1>Hola, este es el home</h1>')
-    return [movie.model_dump() for movie in movies]
+    content = [movie.model_dump() for movie in movies]
+
+    return JSONResponse(content=content)
     
 
 # PARAMETRO DE RUTA
@@ -100,9 +103,11 @@ def get_movie(id: int = Path(gt=0)) -> Movie | dict: # indica que el valor a ret
     # buscar el id en el array 
     for movie in movies:
         if movie.id == id:
-            return movie.model_dump() # convertir pelicula a diccionario con modeldump
+            content = movie.model_dump() # convertir pelicula a diccionario con modeldump
+            return JSONResponse(content=content)
         
-    return {}
+        
+    return JSONResponse(content={})
 
 # PARAMETROS QUERY 
 # ej. localhost:5000/movies/?id=123
@@ -114,9 +119,11 @@ def get_movie(id: int = Path(gt=0)) -> Movie | dict: # indica que el valor a ret
 def get_movie_by_category(category: str =  Query(min_length=5, max_length=20)) -> Movie | dict: # indica que el valor a retornar es de tipo Movie o tipo diccionario, por si no regresa nada
     for movie in movies:
         if movie.category == category:
-            return movie.model_dump()
+            content = movie.model_dump() # convertir pelicula a diccionario con modeldump
+            return JSONResponse(content=content)
         
-    return {}
+    return JSONResponse(content={})
+
 
 # METODO POST
 
@@ -127,28 +134,41 @@ def create_movie(movie: MovieCreate) -> List[Movie]:
     movies.append(movie)
 
     # convertir la pelicula en diccionario con model dumb por cada pelicula en la lista de peliculas
-    return [movie.model_dump() for movie in movies]
+    content = movie.model_dump() # convertir pelicula a diccionario con modeldump
+    return JSONResponse(content=content)
+
+    # que redireccione hacia un url creado | 303 es para que detecte que lo que esta haciendo es una redireccion 
+    #return RedirectResponse('/movies', status_code=303)
 
 # actualizar los valores de la pelicula basados en el id que se nos proporcione en el query
 @app.put('/movies/{id}', tags=['Movies'])
 def update_movie(id: int, movie: MovieUpdate) -> List[Movie]:
     # sustituir con los nuevos valores 
     for item in movies:
-        if item['id'] == id:
-            item['title'] = movie.title
-            item['overview'] = movie.overview
-            item['year'] = movie.year
-            item['rating'] = movie.rating
-            item['category'] = movie.category
+        if item.id == id:
+            item.title = movie.title
+            item.overview = movie.overview
+            item.year = movie.year
+            item.rating = movie.rating
+            item.category = movie.category
 
-    return [movie.model_dump() for movie in movies]
+    content = [movie.model_dump() for movie in movies]
+    return JSONResponse(content=content)
+
 
     
 # borrar una pelicula del array basado en el id 
 @app.delete('/movies/{id}', tags=['Movies'])
 def delete_movie(id:int) -> List[Movie]:
     for movie in movies:
-        if movie['id'] == id:
+        if movie.id == id:
             movies.remove(movie)
 
-    return [movie.model_dump() for movie in movies]
+    content = [movie.model_dump() for movie in movies]
+    return JSONResponse(content=content)
+
+
+# respuesta tipo File
+@app.get('/get-file')
+def get_file():
+    return FileResponse('Kindle_fondo_icons.pdf')
